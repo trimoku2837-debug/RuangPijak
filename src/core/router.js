@@ -1,11 +1,22 @@
 import { APP_CONFIG } from "./config.js";
 
 /**
- * Router layar penuh berbasis hash (#/id-ruang) agar aman di GitHub Pages & Netlify.
- * Menggunakan View Transitions API bila didukung, dengan perpindahan instan sebagai fallback.
+ * Router layar penuh berbasis hash (#/id-ruang) dengan:
+ * - Animasi transisi logo singkat saat berpindah ruang (masuk portal / kembali ke Ruang Utama)
+ * - Cleanup otomatis siklus animasi kanvas saat meninggalkan Ruang Utama
+ * - Routing fokus aksesibel ke heading ruang aktif
  */
-export function createRoomRouter({ container, rooms, renderers, onRoomChange }) {
+export function createRoomRouter({
+  container,
+  rooms,
+  quotes,
+  audio,
+  logoOverlay,
+  getRenderer,
+  onRoomChange,
+}) {
   const roomMap = new Map(rooms.map((room) => [room.id, room]));
+  let isTransitioning = false;
 
   function getRoomIdFromHash() {
     const raw = window.location.hash.replace(/^#\/?/, "").trim();
@@ -15,10 +26,19 @@ export function createRoomRouter({ container, rooms, renderers, onRoomChange }) 
     return raw;
   }
 
+  function cleanupCurrent() {
+    const first = container.firstElementChild;
+    if (first && typeof first._cleanup === "function") {
+      first._cleanup();
+    }
+  }
+
   function applyRoomDOM(roomId) {
     const room = roomMap.get(roomId) ?? roomMap.get(APP_CONFIG.homeRoomId);
     const activeId = room.id;
-    const render = renderers[activeId] ?? renderers[APP_CONFIG.homeRoomId];
+    const render = getRenderer(activeId);
+
+    cleanupCurrent();
 
     document.body.dataset.activeRoom = activeId;
     container.dataset.room = activeId;
@@ -30,6 +50,8 @@ export function createRoomRouter({ container, rooms, renderers, onRoomChange }) 
     const content = render({
       room,
       rooms,
+      quotes,
+      audio,
       navigate: (targetId) => navigate(targetId),
     });
 
@@ -54,13 +76,17 @@ export function createRoomRouter({ container, rooms, renderers, onRoomChange }) 
     }
   }
 
-  function transitionTo(roomId, { updateHash = true } = {}) {
+  async function transitionTo(roomId, { updateHash = true } = {}) {
+    if (isTransitioning) return;
     const targetId = roomMap.has(roomId) ? roomId : APP_CONFIG.homeRoomId;
     const previousId = container.dataset.room || APP_CONFIG.homeRoomId;
 
     if (targetId === previousId && container.childElementCount > 0) {
       return;
     }
+
+    isTransitioning = true;
+    const targetRoom = roomMap.get(targetId) ?? roomMap.get(APP_CONFIG.homeRoomId);
 
     if (updateHash) {
       const nextHash = targetId === APP_CONFIG.homeRoomId ? "" : `#/${targetId}`;
@@ -73,24 +99,21 @@ export function createRoomRouter({ container, rooms, renderers, onRoomChange }) 
       }
     }
 
-    const direction = targetId === APP_CONFIG.homeRoomId ? "return-home" : "enter-room";
+    if (audio) {
+      audio.playChibiSlot("pindah_ruang");
+    }
 
-    if (!document.startViewTransition) {
+    if (logoOverlay) {
+      await logoOverlay.playTransition(targetRoom.title, () => {
+        applyRoomDOM(targetId);
+      });
+      focusRoomHeading();
+    } else {
       applyRoomDOM(targetId);
       focusRoomHeading();
-      return;
     }
 
-    try {
-      const transition = document.startViewTransition({
-        update: () => applyRoomDOM(targetId),
-        types: [direction],
-      });
-      transition.finished.finally(() => focusRoomHeading());
-    } catch {
-      const transition = document.startViewTransition(() => applyRoomDOM(targetId));
-      transition.finished.finally(() => focusRoomHeading());
-    }
+    isTransitioning = false;
   }
 
   function navigate(roomId) {

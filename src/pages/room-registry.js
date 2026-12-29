@@ -1,9 +1,13 @@
 import { renderHomeRoom } from "./home.js";
+import { renderInnerRoom } from "./inner-room.js";
 
 /**
- * Pendaftaran seluruh renderer halaman ruang.
- * Pada Tahap 2+, tambahkan modul halaman ruang baru di folder ini lalu daftarkan di sini.
+ * Mengembalikan renderer sesuai ID ruang.
+ * Ruang Utama memiliki tampilan kanvas alam penuh; 6 portal memakai template ruang dalam terpisah.
  */
-export const ROOM_RENDERERS = {
-  utama: renderHomeRoom,
-};
+export function getRoomRenderer(roomId) {
+  if (roomId === "utama") {
+    return renderHomeRoom;
+  }
+  return renderInnerRoom;
+}

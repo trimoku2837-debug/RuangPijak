@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "app": {
     "name": "RuangPijak",
     "tagline": "Pahami dasarnya, lalu pijakkan ke aksi."
@@ -10,9 +10,68 @@
       "title": "Ruang Utama",
       "lockedFrame": true,
       "theme": "utama",
-      "description": "Titik berangkat utama RuangPijak yang terkunci dalam satu bingkai penuh.",
-      "background": null,
-      "portalIcon": null
+      "showInDock": false,
+      "description": "Lobi alam dinamis yang terkunci dalam satu bingkai penuh."
+    },
+    {
+      "id": "belajar",
+      "title": "Ruang Belajar",
+      "shortTitle": "Belajar",
+      "theme": "belajar",
+      "icon": "book",
+      "showInDock": true,
+      "accent": "#3b5f8a",
+      "description": "Tempat menyusun pemahaman dasar langkah demi langkah."
+    },
+    {
+      "id": "lab",
+      "title": "Ruang Lab",
+      "shortTitle": "Lab",
+      "theme": "lab",
+      "icon": "flask",
+      "showInDock": true,
+      "accent": "#2d7c74",
+      "description": "Ruang eksperimen, simulasi, dan pengujian ide secara langsung."
+    },
+    {
+      "id": "perpustakaan",
+      "title": "Perpustakaan",
+      "shortTitle": "Perpus",
+      "theme": "perpustakaan",
+      "icon": "library",
+      "showInDock": true,
+      "accent": "#946234",
+      "description": "Arsip bacaan, ringkasan, dan referensi penting."
+    },
+    {
+      "id": "alam-semesta",
+      "title": "Alam & Semesta",
+      "shortTitle": "Semesta",
+      "theme": "alam-semesta",
+      "icon": "cosmos",
+      "showInDock": true,
+      "accent": "#4c8b9e",
+      "description": "Jelajah fenomena alam, sains, bumi, dan langit malam."
+    },
+    {
+      "id": "jurnal",
+      "title": "Ruang Jurnal",
+      "shortTitle": "Jurnal",
+      "theme": "jurnal",
+      "icon": "journal",
+      "showInDock": true,
+      "accent": "#a45e47",
+      "description": "Catatan refleksi, pemikiran harian, dan pindahan dari Catatan Kilat."
+    },
+    {
+      "id": "waktu-keuangan",
+      "title": "Waktu & Keuangan",
+      "shortTitle": "Keuangan",
+      "theme": "waktu-keuangan",
+      "icon": "compass",
+      "showInDock": true,
+      "accent": "#3c6f52",
+      "description": "Pengaturan ritme waktu, target, dan arus keuangan pribadi."
     }
   ]
 }

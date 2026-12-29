@@ -1,62 +1,354 @@
 @layer rooms {
-  /* Gaya terisolasi khusus Ruang Utama (Tahap 1 skeleton; siap diganti ilustrasi Tahap 2) */
-  #app[data-room="utama"] {
-    background:
-      radial-gradient(circle at 18% 18%, rgba(61, 99, 82, 0.1), transparent 42%),
-      radial-gradient(circle at 84% 82%, rgba(168, 95, 60, 0.09), transparent 45%),
-      var(--surface-canvas);
+  /* === RUANG UTAMA (terkunci 1 bingkai penuh: 100dvw x 100dvh, overflow hidden) === */
+  .ruang-utama {
+    position: relative;
+    inline-size: 100vw;
+    inline-size: 100dvw;
+    block-size: 100vh;
+    block-size: 100dvh;
+    overflow: hidden;
+    background-color: #163242;
+    color: var(--glass-ink);
+    user-select: none;
   }
 
-  .home-stage {
-    block-size: 100%;
+  .ruang-utama__canvas {
+    position: absolute;
+    inset: 0;
     inline-size: 100%;
+    block-size: 100%;
+    display: block;
+    z-index: 0;
+  }
+
+  /* Karakter Anime Utama berdiri tenang di padang rumput tepi danau */
+  .ruang-utama__character {
+    position: absolute;
+    z-index: 3;
+    inset-inline-start: 24.5%;
+    inset-block-end: 20%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ruang-utama__character img {
+    display: block;
+    block-size: clamp(135px, 24vh, 232px);
+    inline-size: auto;
+    max-inline-size: none;
+    object-fit: contain;
+    position: relative;
+    z-index: 2;
+    transition: filter 0.6s ease;
+  }
+
+  .ruang-utama__char-shadow {
+    position: absolute;
+    inset-block-end: -3px;
+    inline-size: 62%;
+    block-size: 10px;
+    border-radius: 50%;
+    background: rgba(8, 16, 12, 0.34);
+    filter: blur(3px);
+    z-index: 1;
+  }
+
+  /* Saat badai: masuk ke rumah kecil (tidak terlihat di luar) */
+  .ruang-utama__character.is-indoors {
+    opacity: 0;
+    transform: translateX(18%) scale(0.92);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ruang-utama__character:not(.is-indoors) img {
+      animation: rp-char-sway 5.8s ease-in-out infinite;
+      transform-origin: 50% 96%;
+    }
+  }
+
+  @keyframes rp-char-sway {
+    0%, 100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-2px) rotate(0.45deg);
+    }
+  }
+
+  /* Scrim halus menjaga keterbacaan jam, kutipan, & dock pada semua cuaca */
+  .ruang-utama__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(10, 20, 30, 0.42) 0%, rgba(10, 20, 30, 0.08) 32%, transparent 56%, rgba(8, 16, 24, 0.40) 100%);
+  }
+
+  /* Lapisan UI utama */
+  .ruang-utama__ui {
+    position: relative;
+    z-index: 10;
+    inline-size: 100%;
+    block-size: 100%;
     display: grid;
-    place-items: center;
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
     padding-block-start: var(--safe-top);
     padding-inline-end: var(--safe-right);
     padding-block-end: var(--safe-bottom);
     padding-inline-start: var(--safe-left);
+    transition: opacity 0.4s ease;
   }
 
-  .home-stage__frame {
-    inline-size: min(40rem, 100%);
-    text-align: center;
+  /* Mode Hening / Zen Mode */
+  .ruang-utama.is-zen .ruang-utama__ui,
+  .ruang-utama.is-zen .ruang-utama__scrim {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ruang-utama__zen-hint {
+    position: fixed;
+    inset-block-end: max(1rem, env(safe-area-inset-bottom, 0px));
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    padding: 0.42rem 0.95rem;
+    border-radius: var(--radius-pill);
+    background: rgba(12, 22, 30, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+    font-size: 0.76rem;
+    color: rgba(246, 250, 248, 0.9);
+    pointer-events: none;
+  }
+
+  /* 1. Pojok Atas-Kiri: Logo kecil menyatu dengan latar */
+  .ruang-utama__brand {
+    position: absolute;
+    inset-block-start: var(--safe-top);
+    inset-inline-start: var(--safe-left);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.25rem 0.55rem 0.25rem 0.25rem;
+    border-radius: var(--radius-pill);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  .ruang-utama__brand-text {
     display: grid;
-    gap: var(--space-4);
-    padding: clamp(1.5rem, 1rem + 3vw, 3rem);
-    border-radius: var(--radius-md);
-    background-color: rgba(250, 248, 243, 0.82);
-    border: 1px solid var(--border-subtle);
-    box-shadow: 0 20px 50px rgba(29, 26, 22, 0.06);
+    line-height: 1.08;
   }
 
-  .home-stage__eyebrow {
-    font-size: var(--text-xs);
+  .ruang-utama__brand h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 0.92rem + 0.35vw, 1.24rem);
     font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--accent-primary);
+    color: #f6faf8;
+    margin: 0;
   }
 
-  .home-stage h1 {
-    font-size: var(--text-xl);
-    color: var(--ink-primary);
-  }
-
-  .home-stage h1:focus {
+  .ruang-utama__brand h1:focus {
     outline: none;
   }
 
-  .home-stage__tagline {
-    font-size: var(--text-lg);
-    color: var(--ink-primary);
+  .ruang-utama__brand-text span {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(232, 244, 240, 0.8);
+  }
+
+  /* 2. Area Atas-Tengah: Jam digital, tanggal, musim/cuaca, salat + chibi 3D */
+  .ruang-utama__center-hud {
+    grid-row: 1;
+    justify-self: center;
+    display: grid;
+    justify-items: center;
+    gap: 0.38rem;
+    text-align: center;
+    padding-block-start: 0.15rem;
+    max-inline-size: min(44rem, 72vw);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.42);
+  }
+
+  .ruang-utama__clock-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+  }
+
+  .ruang-utama__clock-chibi {
+    flex: none;
+    inline-size: clamp(46px, 5vw, 66px);
+    block-size: auto;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.32));
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .ruang-utama__clock-chibi:hover {
+    transform: scale(1.08) translateY(-2px);
+  }
+
+  .ruang-utama__clock-chibi img {
+    inline-size: 100%;
+    block-size: auto;
+    object-fit: contain;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ruang-utama__clock-chibi.is-bounce {
+      animation: rp-chibi-hop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ruang-utama__clock-chibi:not(.is-bounce) {
+      animation: rp-clock-nod 5.2s ease-in-out infinite;
+    }
+  }
+
+  @keyframes rp-chibi-hop {
+    0% { transform: scale(1) translateY(0); }
+    45% { transform: scale(1.12) translateY(-8px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+
+  @keyframes rp-clock-nod {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-2px) rotate(1.2deg); }
+  }
+
+  .ruang-utama__clock {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.28rem;
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .ruang-utama__time {
+    font-size: var(--text-clock);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  .ruang-utama__sec {
+    font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.35rem);
+    color: rgba(238, 246, 244, 0.8);
     font-weight: 500;
   }
 
-  .home-stage__status {
+  .ruang-utama__date {
     font-size: var(--text-sm);
-    color: var(--ink-secondary);
-    max-inline-size: 32rem;
-    margin-inline: auto;
+    font-weight: 500;
+    color: rgba(246, 250, 248, 0.92);
+  }
+
+  .ruang-utama__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+
+  .ruang-utama__pill {
+    padding: 0.24rem 0.68rem;
+    border-radius: var(--radius-pill);
+    background: rgba(14, 26, 36, 0.34);
+    border: 1px solid rgba(242, 248, 245, 0.18);
+    backdrop-filter: blur(8px);
+    font-size: clamp(0.68rem, 0.65rem + 0.12vw, 0.78rem);
+    font-weight: 500;
+    color: #f4faf8;
+    text-shadow: none;
+  }
+
+  /* 3. Kutipan Motivasi Acak (1 baris ringkas, klik untuk ganti) */
+  .ruang-utama__quote {
+    margin-block-start: 0.18rem;
+    padding: 0.26rem 0.75rem;
+    border-radius: var(--radius-pill);
+    max-inline-size: min(40rem, 90vw);
+    color: rgba(246, 250, 248, 0.9);
+    font-size: clamp(0.74rem, 0.7rem + 0.16vw, 0.86rem);
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: rgba(10, 20, 28, 0.20);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .ruang-utama__quote:hover {
+    background: rgba(10, 20, 28, 0.42);
+    color: #fff;
+  }
+
+  .ruang-utama__quote-author {
+    font-weight: 600;
+    color: #b7ebd9;
+  }
+
+  /* Baris 3: Dock Portal Bawah Tengah */
+  .rp-dock-wrap {
+    grid-row: 3;
+    align-self: end;
+  }
+
+  /* Responsif HP Portrait: cegah tabrakan antara logo atas-kiri, kontrol atas-kanan, jam & karakter */
+  @media (max-width: 760px) {
+    .ruang-utama__character {
+      inset-inline-start: 28%;
+      inset-block-end: 31%;
+    }
+
+    .ruang-utama__character img {
+      block-size: clamp(104px, 15.5vh, 140px);
+    }
+
+    .ruang-utama__brand {
+      gap: 0.35rem;
+      padding: 0.2rem;
+    }
+
+    .ruang-utama__brand-text {
+      display: none;
+    }
+
+    .ruang-utama__center-hud {
+      margin-block-start: 2.35rem;
+      max-inline-size: 94vw;
+      gap: 0.28rem;
+    }
+
+    .ruang-utama__clock-chibi {
+      inline-size: 42px;
+    }
+
+    .ruang-utama__time {
+      font-size: clamp(2.15rem, 1.5rem + 5vw, 3.1rem);
+    }
+
+    .ruang-utama__quote {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      border-radius: 0.9rem;
+      font-size: 0.72rem;
+      max-inline-size: 90vw;
+    }
   }
 }

@@ -2,74 +2,49 @@
 
 > **Pahami dasarnya, lalu pijakkan ke aksi.**
 
-Aplikasi web pribadi berbasis perpindahan ruang layar penuh (*full-page view*), dibangun tanpa proses build yang rumit agar mudah dirawat serta siap diunggah langsung ke **GitHub Pages** maupun **Netlify**.
+Aplikasi web pribadi berbasis perpindahan ruang layar penuh (*full-page view*) dengan **Ruang Utama** berlatar pemandangan alam dinamis, karakter anime utama, ornamen chibi 3D, serta 6 portal ruang terpisah. Dibangun *zero-build* (HTML/CSS/ES Modules) agar ringan dan siap tayang langsung lewat **GitHub Pages** maupun **Netlify**.
 
-## Prinsip Navigasi
-- **Ruang Utama** terkunci tepat dalam 1 bingkai penuh (`100vw × 100vh` / `100dvw × 100dvh`, tanpa scroll vertikal maupun horizontal).
-- Tidak menggunakan tab berjajar menyamping atau menu titik tiga yang menumpuk.
-- Setiap portal ruang berpindah ke tampilan layar penuh tersendiri (palet warna, tata letak, dan fitur berganti total) dengan satu tombol jelas: **`← Kembali ke Ruang Utama`**.
+## Fitur Ruang Utama
+- **Layar terkunci 1 bingkai penuh (`100dvw × 100dvh`, `overflow: hidden`)** tanpa scroll di HP maupun laptop.
+- **Animasi logo** saat pembukaan (*intro*) dan setiap perpindahan antar-ruang.
+- **Pemandangan alam dinamis (`<canvas>`):** langit & arah matahari/fase bulan nyata, bintang, aurora malam langka, aliran danau menyambung ke laut dengan pantulan beriak halus, desa hidup di seberang danau (normal, Natal, Tahun Baru, Festival Lentera), pohon rindang, serta rumah kecil yang lampunya menyala hangat.
+- **Pergantian musim otomatis harian** (Semi, Panas, Gugur, Dingin/Salju) dan variasi cuaca (Cerah, Berawan, Kabut, Hujan Rintik, Badai Hujan, Badai Salju).
+- **Karakter anime utama** menyesuaikan pakaian musim/cuaca dan masuk ke rumah kecil saat badai.
+- **Karakter chibi 3D** di samping jam digital (berubah ekspresi di malam hari) dan di tepi dock portal bawah (merespon sentuhan/hover).
+- **Jam digital, tanggal, musim/cuaca, pengingat 5 waktu salat offline** (default Jakarta / perbarui via GPS), serta kutipan motivasi acak 1 baris.
+- **Kontrol halus pojok atas-kanan:** Mode Hening (*Zen Mode*), Timer Fokus/Pomodoro, Catatan Kilat (*Quick Note*), pengaturan suara alam berlapis & azan sayup dari desa, pratinjau manual waktu/musim/cuaca/aurora/perayaan, serta cadangan/impor JSON.
+- **Dock portal bawah (glassmorphism):** 6 ruang penuh — 1 baris di laptop, grid 2×3 di HP, dengan pagination otomatis bila nanti bertambah > 6 ruang.
+- **Slot audio chibi (`assets/audio/`):** `intro_logo.mp3`, `sapaan_pagi.mp3`, `sapaan_siang.mp3`, `sapaan_sore.mp3`, `sapaan_malam.mp3`, `sentuh_portal.mp3`, `pindah_ruang.mp3` (mendukung `.wav` sebagai fallback).
+
+## Privasi & Aset
+Repo ini **Public** untuk mendukung hosting gratis **GitHub Pages**. **Tidak ada foto referensi pribadi mentah** yang disimpan di repo—hanya ilustrasi anime/chibi final yang sudah dirapikan (`assets/images/characters/` dan `assets/images/chibi/`).
+
+## Panduan Singkat Tambah Audio Chibi
+Lihat panduan lengkap di [`assets/audio/README.md`](./assets/audio/README.md).
 
 ## Struktur Folder
-
 ```text
 RuangPijak/
-├── .github/workflows/deploy-pages.yml  # Deploy otomatis ke GitHub Pages
-├── .gitignore
-├── .nojekyll                           # Lewati Jekyll di GitHub Pages
-├── netlify.toml                        # Konfigurasi hosting statis Netlify
-├── index.html                          # Entry point tunggal (SPA full-page router)
+├── .github/workflows/deploy-pages.yml
+├── .nojekyll
+├── netlify.toml
+├── index.html
 ├── assets/
-│   ├── fonts/                          # Slot font lokal opsional
+│   ├── audio/                # Slot klip suara chibi (.mp3 / .wav) & ambience/azan.mp3
+│   ├── fonts/
 │   └── images/
-│       ├── backgrounds/                # Latar ilustrasi anime 2D per ruang
-│       ├── characters/                 # Karakter anime utama
-│       ├── chibi/                      # Versi chibi untuk ornamen UI / toolbar
-│       ├── logo/                       # Logo sederhana & favicon
-│       └── portals/                    # Aset visual portal ruang
+│       ├── characters/       # Karakter anime utama (tenang & dingin, WebP transparan)
+│       ├── chibi/            # Figur chibi 3D (jam siang/malam, portal idle/happy)
+│       └── logo/             # Logo & favicon SVG RuangPijak
 ├── data/
-│   ├── raw/                            # Bahan mentah asli (catatan / draf)
+│   ├── raw/
 │   └── structured/
-│       └── rooms.json                  # Konfigurasi terstruktur daftar ruang & portal
+│       ├── rooms.json        # Konfigurasi 6 portal ruang + Ruang Utama
+│       └── quotes.json       # Koleksi kutipan inspiratif
 └── src/
-    ├── main.js                         # Bootstrap aplikasi
-    ├── core/
-    │   ├── config.js                   # Identitas aplikasi & konfigurasi bawaan
-    │   ├── router.js                   # Router layar penuh (hash + View Transitions)
-    │   └── storage.js                  # Wrapper localStorage aman + ekspor/impor JSON
-    ├── components/
-    │   └── back-button.js              # Komponen tombol "← Kembali ke Ruang Utama"
-    ├── pages/
-    │   ├── home.js                     # Halaman Ruang Utama
-    │   └── room-registry.js            # Pendaftaran modul halaman tiap ruang
-    └── styles/
-        ├── layers.css                  # Urutan @layer & reset elemen dasar
-        ├── tokens.css                  # Design tokens responsif & target sentuh
-        ├── layout.css                  # Kunci bingkai Ruang Utama & animasi transisi
-        ├── components.css              # Gaya komponen lintas-ruang
-        └── rooms/
-            └── home.css                # Gaya terisolasi khusus Ruang Utama
+    ├── main.js
+    ├── core/                 # config, router, storage, environment, prayer, audio, scene-renderer
+    ├── components/           # icons, logo-overlay, back-button, portal-dock, widgets
+    ├── pages/                # home, inner-room, room-registry
+    └── styles/               # layers, tokens, layout, components, rooms/{home,inner-rooms}
 ```
-
-## Pratinjau Lokal
-Karena proyek memakai ES Modules dan `fetch()` untuk `data/structured/rooms.json`, jalankan server statis sederhana:
-
-```bash
-python3 -m http.server 8080
-```
-
-Lalu buka `http://localhost:8080` di browser.
-
-## Deploy Gratis
-
-### GitHub Pages
-1. Dorong repositori ini ke GitHub (branch `main`).
-2. Buka **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Workflow `.github/workflows/deploy-pages.yml` akan otomatis memublikasikan aplikasi setiap kali ada `push` ke `main`.
-
-### Netlify
-1. Hubungkan repositori GitHub di dashboard Netlify.
-2. Netlify akan membaca `netlify.toml` otomatis (*build command* kosong, *publish directory* `.`).
-
-## Status Tahap
-- [x] **Tahap 1:** Struktur folder, kerangka HTML/CSS berlapis, router layar penuh, wrapper penyimpanan lokal, konfigurasi GitHub Pages & Netlify, dan inisialisasi repo Git.
-- [ ] **Tahap 2:** Membangun Ruang Utama (ilustrasi latar anime 2D, logo, karakter utama, ornamen chibi, dan portal ruang).
