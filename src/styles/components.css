@@ -1,0 +1,45 @@
+@layer components {
+  :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], nav a) {
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
+  }
+
+  /* Tombol standar wajib untuk setiap ruang non-utama */
+  .rp-back-home {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-primary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .rp-back-home:hover:not(:disabled) {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--stone-50);
+    transform: translateX(-2px);
+  }
+
+  .rp-back-home:active:not(:disabled) {
+    transform: translateX(0);
+  }
+
+  .rp-back-home__arrow {
+    font-size: 1.1em;
+    line-height: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rp-back-home {
+      transition: none;
+    }
+  }
+}

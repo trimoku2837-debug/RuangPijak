@@ -1,0 +1,22 @@
+# Konfigurasi Netlify untuk RuangPijak (static zero-build)
+[build]
+  publish = "."
+
+# Header keamanan & cache dasar untuk aset statis
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+# Pastikan semua rute non-file kembali ke index.html (aman jika nanti beralih ke history routing)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

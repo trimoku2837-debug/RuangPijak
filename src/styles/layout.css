@@ -1,0 +1,96 @@
+@layer theme {
+  /* Kontainer akar aplikasi untuk perpindahan layar penuh */
+  #app {
+    position: relative;
+    inline-size: 100%;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+  }
+
+  /* Aturan Navigasi Wajib: Ruang Utama terkunci tepat 1 bingkai penuh tanpa scroll */
+  body[data-active-room="utama"] {
+    block-size: 100vh;
+    block-size: 100dvh;
+    inline-size: 100vw;
+    inline-size: 100dvw;
+    overflow: hidden;
+  }
+
+  #app[data-room="utama"] {
+    block-size: 100vh;
+    block-size: 100dvh;
+    inline-size: 100vw;
+    inline-size: 100dvw;
+    overflow: hidden;
+  }
+
+  /* Ruang dalam: halaman penuh dengan palet/layout sendiri; tetap boleh scroll di HP bila konten panjang */
+  #app:not([data-room="utama"]) {
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+    padding-block-start: var(--safe-top);
+    padding-inline-end: var(--safe-right);
+    padding-block-end: var(--safe-bottom);
+    padding-inline-start: var(--safe-left);
+  }
+
+  /* Transisi arah perpindahan ruang (View Transitions API) */
+  ::view-transition-group(root) {
+    animation-duration: 0.42s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes rp-slide-out-left {
+    to {
+      transform: translateX(-18%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes rp-slide-in-right {
+    from {
+      transform: translateX(22%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes rp-slide-out-right {
+    to {
+      transform: translateX(18%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes rp-slide-in-left {
+    from {
+      transform: translateX(-22%);
+      opacity: 0;
+    }
+  }
+
+  html:active-view-transition-type(enter-room)::view-transition-old(root) {
+    animation-name: rp-slide-out-left;
+  }
+
+  html:active-view-transition-type(enter-room)::view-transition-new(root) {
+    animation-name: rp-slide-in-right;
+  }
+
+  html:active-view-transition-type(return-home)::view-transition-old(root) {
+    animation-name: rp-slide-out-right;
+  }
+
+  html:active-view-transition-type(return-home)::view-transition-new(root) {
+    animation-name: rp-slide-in-left;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+}

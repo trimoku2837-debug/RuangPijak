@@ -1,0 +1,25 @@
+# Sistem operasi & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Dependensi & cache (jika nanti memakai tooling opsional)
+node_modules/
+npm-debug.log*
+.cache/
+
+# Build & file sementara lokal
+dist/
+tmp/
+*.tmp
+*.log
+
+# File rahasia / environment lokal (jangan pernah commit)
+.env
+.env.*
+*.local
